@@ -24,7 +24,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val app = application as MusicApp
-        val incoming = if (intent.action == Intent.ACTION_SEND)
+        val incoming = if (savedInstanceState == null && intent.action == Intent.ACTION_SEND)
             intent.getStringExtra(Intent.EXTRA_TEXT)?.take(8192).orEmpty() else ""
         setContent {
             LibraryScreen(app.library, incoming, app.preferences.getString("preferred", "").orEmpty(),

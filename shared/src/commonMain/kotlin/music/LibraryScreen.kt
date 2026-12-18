@@ -5,11 +5,16 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.*
+
+private val editorSaver = listSaver<Song?, Any>(
+    save = { row -> if (row == null) listOf(false) else listOf(true, row.id, row.title, row.artist, row.urls, row.favorite, row.playlist) },
+    restore = { v -> if (v[0] == false) null else Song(v[1] as Long, v[2] as String, v[3] as String, v[4] as String, v[5] as Boolean, v[6] as String) }
+)
 
 @Composable
 fun LibraryScreen(
@@ -23,7 +28,7 @@ fun LibraryScreen(
     var query by rememberSaveable { mutableStateOf("") }
     var favorites by rememberSaveable { mutableStateOf(false) }
     var limit by remember { mutableStateOf(100) }
-    var editing by remember { mutableStateOf<Song?>(if (incoming.isBlank()) null else Song(title="", artist="", urls=incoming)) }
+    var editing by rememberSaveable(stateSaver = editorSaver) { mutableStateOf<Song?>(if (incoming.isBlank()) null else Song(title="", artist="", urls=incoming)) }
     val songs by remember(query, favorites, limit) {
         library.search(query.trim(), favorites, limit)
     }.collectAsState(emptyList())
@@ -96,10 +101,10 @@ fun LibraryScreen(
 
 @Composable
 private fun SongEditor(song: Song, library: Library, close: () -> Unit) {
-    var title by remember { mutableStateOf(song.title) }
-    var artist by remember { mutableStateOf(song.artist) }
-    var playlist by remember { mutableStateOf(song.playlist) }
-    var urls by remember { mutableStateOf(song.urls) }
+    var title by rememberSaveable { mutableStateOf(song.title) }
+    var artist by rememberSaveable { mutableStateOf(song.artist) }
+    var playlist by rememberSaveable { mutableStateOf(song.playlist) }
+    var urls by rememberSaveable { mutableStateOf(song.urls) }
     val links = remember(urls) { Router.parse(urls) }
     var deleting by remember { mutableStateOf(false) }
     var saving by remember { mutableStateOf(false) }
