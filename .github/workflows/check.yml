@@ -15,7 +15,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '9.3.1'
-      - run: gradle :shared:desktopTest :androidApp:assembleDebug --continue
+      - run: gradle :desktopApp:compileKotlin :shared:desktopTest :androidApp:assembleDebug --continue
       - uses: actions/upload-artifact@v4
         with:
           name: MusicRouter-debug
