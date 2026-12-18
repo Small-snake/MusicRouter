@@ -1,0 +1,22 @@
+name: Verify
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.3.1'
+      - run: gradle :shared:desktopTest :androidApp:assembleDebug --continue
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MusicRouter-debug
+          path: androidApp/build/outputs/apk/debug/*.apk
