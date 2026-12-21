@@ -33,3 +33,9 @@ flowchart TD
 5. macOS、Windows 验证默认浏览器、键盘及窗口缩放。iOS 验证模拟器、链接分发、键盘和沙盒持久化。
 
 参考 [AppFunctions](https://developer.android.com/ai/appfunctions/add-appfunctions) · [Room KMP](https://developer.android.com/kotlin/multiplatform/room) · [QPlay](https://github.com/tencentmusic/QQMusic_Innovation_QPlay_AIDL_OpenID_Demo) · [Spotify 开发政策](https://developer.spotify.com/business/documentation/policy)。
+
+## 0.2 系统点播验证
+
+PlaybackDialog 在用户点击时查询包白名单中能处理标准搜索播放动作的导出 Activity，检查所需权限，再向用户选定的包发送歌名和可选歌手。没有匹配时保留原始链接与手动复制。查询只读取 Android 本地包管理器，不会联网探测。Registry.destinations 保持来源顺序，链接可用和支持点播是两个独立维度。
+
+用同一组歌曲分别测试空曲库点播与已收藏歌曲点播，记录客户端版本、冷启动、是否出现按钮、是否直接播放、实际歌名及版本、会员提示。无处理器和点播异常不得自动打开其他应用。旋转后如点播弹窗关闭，请重新点播。官方协议见 [Android Common intents](https://developer.android.com/guide/components/intents-common#PlaySearch)。

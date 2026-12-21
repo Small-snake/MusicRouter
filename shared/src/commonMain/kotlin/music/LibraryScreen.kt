@@ -22,6 +22,7 @@ fun LibraryScreen(
     incoming: String,
     initialProvider: String,
     savePreference: (String) -> Unit,
+    requestPlayback: ((SongRequest, List<Link>, String) -> Unit)? = null,
     open: (List<Link>, String) -> Boolean
 ) {
     var preferred by rememberSaveable { mutableStateOf(initialProvider) }
@@ -49,6 +50,11 @@ fun LibraryScreen(
                 item {
                     OutlinedTextField(query, { query = it; limit = 100 }, Modifier.fillMaxWidth(),
                         singleLine = true, placeholder = { Text("搜索歌曲、歌手或歌单") })
+                    if (requestPlayback != null) {
+                        TextButton(onClick = { requestPlayback(SongRequest(query.trim()), emptyList(), preferred) }) {
+                            Text(if (query.isBlank()) "按歌名点播" else "用音乐 App 搜索并播放")
+                        }
+                    }
                 }
                 item {
                     Text("首选来源", style = MaterialTheme.typography.labelLarge)
@@ -82,6 +88,11 @@ fun LibraryScreen(
                             }
                             Text(links.joinToString(" / ") { Router.name(it.provider) }, style = MaterialTheme.typography.bodySmall)
                             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                                if (requestPlayback != null) {
+                                    TextButton({ requestPlayback(SongRequest(song.title, song.artist), links, preferred) }) {
+                                        Text("点播")
+                                    }
+                                }
                                 TextButton({ editing = song }) { Text("编辑") }
                                 FilledTonalButton({
                                     if (!open(links, preferred)) scope.launch { snack.showSnackbar("无法打开，请检查链接或客户端") }

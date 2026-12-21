@@ -20,6 +20,15 @@ abstract class BaseMusicService : AppFunctionService() {
             .first().joinToString("\n") { "${it.title} · ${it.artist}" }.ifEmpty { "未找到" }
     }
 
+    /** List installed clients exposing Android's search and play activity.
+     * @return Client names only. This does not confirm playback rights or start playback.
+     */
+    @AppFunctionDeclaration(isDescribedByKDoc = true)
+    suspend fun listPlaybackTargets(): String = withContext(Dispatchers.IO) {
+        application.searchTargets(SongRequest("")).joinToString(", ") { Router.name(it) }
+            .ifEmpty { "未检测到系统点播入口" }
+    }
+
     /** Suggest one saved source without starting playback or verifying subscription.
      * @param query Title or artist matching a single saved recording.
      * @return Preferred source or clarification request.

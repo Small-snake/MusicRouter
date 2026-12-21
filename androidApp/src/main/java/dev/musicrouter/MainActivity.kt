@@ -14,7 +14,7 @@ class MusicApp : Application() {
     val preferences by lazy { getSharedPreferences("routing", MODE_PRIVATE) }
 }
 
-private val packages = mapOf(
+internal val packages = mapOf(
     "spotify" to "com.spotify.music", "apple" to "com.apple.android.music",
     "qq" to "com.tencent.qqmusic", "netease" to "com.netease.cloudmusic",
     "youtube" to "com.google.android.apps.youtube.music"
@@ -28,8 +28,12 @@ class MainActivity : ComponentActivity() {
             intent.getStringExtra(Intent.EXTRA_TEXT)?.take(8192).orEmpty() else ""
         setContent {
             LibraryScreen(app.library, incoming, app.preferences.getString("preferred", "").orEmpty(),
-                { app.preferences.edit().putString("preferred", it).apply() }, ::launchSong)
+                { app.preferences.edit().putString("preferred", it).apply() }, ::showPlayback, ::launchSong)
         }
+    }
+
+    private fun showPlayback(request: SongRequest, links: List<Link>, preferred: String) {
+        PlaybackDialog(this, ::launchSong).show(request, links, preferred)
     }
 
     private fun launchSong(links: List<Link>, preferred: String): Boolean {

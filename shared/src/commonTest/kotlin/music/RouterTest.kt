@@ -25,4 +25,21 @@ class RouterTest {
         assertEquals(listOf("spotify","apple","youtube"), links.map { it.provider })
         assertFalse(links.first().url.contains("si="))
     }
+
+    @Test fun searchDoesNotRequireLinks() {
+        val routes = Router.destinations(emptyList(), "qq", setOf("netease"))
+        assertEquals("qq", routes.first().id)
+        assertEquals("netease", routes.single { it.acceptsSearch }.id)
+        assertTrue(routes.all { it.link == null })
+        assertEquals("晴天 周杰伦", SongRequest(" 晴天 ", " 周杰伦 ").query)
+        assertEquals("Lemon", SongRequest("Lemon", "  ").query)
+    }
+
+    @Test fun exactLinkIsIndependentOfSearchCapability() {
+        val routes = Router.destinations(Router.parse("$qq $net"), "missing", setOf("apple"))
+        assertEquals(listOf("qq", "netease"), routes.take(2).map { it.id })
+        assertFalse(routes.first().acceptsSearch)
+        assertEquals(qq, routes.first().link?.url)
+        assertEquals(Router.providers.size, routes.size)
+    }
 }
