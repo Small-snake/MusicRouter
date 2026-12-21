@@ -1,0 +1,2 @@
+<AppFunctionAppMetadata xmlns:appfn="http://schemas.android.com/apk/androidx.appfunctions"
+    appfn:instructions="Search the user's saved music and identify clients with search playback support. No audio playback is performed."/>

@@ -1,0 +1,29 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <queries>
+        <package android:name="com.spotify.music"/>
+        <package android:name="com.tencent.qqmusic"/>
+        <package android:name="com.netease.cloudmusic"/>
+        <package android:name="com.apple.android.music"/>
+        <package android:name="com.google.android.apps.youtube.music"/>
+    </queries>
+    <application android:name=".MusicApp" android:label="MusicRouter" android:allowBackup="false"
+        android:theme="@android:style/Theme.Material.Light.NoActionBar">
+        <activity android:name=".MainActivity" android:exported="true" android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.SEND"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <data android:mimeType="text/plain"/>
+            </intent-filter>
+        </activity>
+        <service android:name=".MusicService" android:permission="android.permission.BIND_APP_FUNCTION_SERVICE" android:exported="true">
+            <property android:name="android.app.appfunctions.schema" android:value="app_functions_schema.xsd"/>
+            <property android:name="android.app.appfunctions.v2" android:value="music_functions.xml"/>
+            <intent-filter><action android:name="android.app.appfunctions.AppFunctionService"/></intent-filter>
+        </service>
+        <property android:name="android.app.appfunctions.app_metadata" android:resource="@xml/app_metadata"/>
+    </application>
+</manifest>
